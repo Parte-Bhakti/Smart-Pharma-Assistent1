@@ -1,0 +1,1471 @@
+{% extends "base.html" %}
+
+{% block title %}Alerts & Notifications - Smart Pharma Assistant{% endblock %}
+
+{% block extra_css %}
+<style>
+    .alerts-container {
+        padding: 20px 0;
+        min-height: 70vh;
+    }
+    
+    .page-header {
+        background: linear-gradient(135deg, #ff9100a5, #ef6c0091);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        box-shadow: 0 15px 35px rgba(255, 143, 0, 0.2);
+    }
+    
+    .page-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .page-subtitle {
+        opacity: 0.9;
+        font-weight: 300;
+        font-size: 1.1rem;
+        max-width: 800px;
+    }
+    
+    .stats-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        transition: all 0.3s;
+        border-top: 5px solid;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+    }
+    
+    .stat-card.danger { border-top-color: #F44336; }
+    .stat-card.warning { border-top-color: #FF9800; }
+    .stat-card.info { border-top-color: #2196F3; }
+    .stat-card.success { border-top-color: #4CAF50; }
+    
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: white;
+        flex-shrink: 0;
+    }
+    
+    .stat-card.danger .stat-icon { background: linear-gradient(135deg, #F44336, #D32F2F); }
+    .stat-card.warning .stat-icon { background: linear-gradient(135deg, #FF9800, #F57C00); }
+    .stat-card.info .stat-icon { background: linear-gradient(135deg, #2196F3, #1976D2); }
+    .stat-card.success .stat-icon { background: linear-gradient(135deg, #4CAF50, #388E3C); }
+    
+    .stat-number {
+        font-size: 2.2rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 5px;
+    }
+    
+    .stat-card.danger .stat-number { color: #F44336; }
+    .stat-card.warning .stat-number { color: #FF9800; }
+    .stat-card.info .stat-number { color: #2196F3; }
+    .stat-card.success .stat-number { color: #4CAF50; }
+    
+    .stat-label {
+        font-size: 0.95rem;
+        color: #546E7A;
+        font-weight: 500;
+    }
+    
+    .email-config-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        color: white;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+    
+    .email-config-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .email-input-group {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+    
+    .email-input {
+        flex: 1;
+        min-width: 300px;
+    }
+    
+    .email-input label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    
+    .email-input input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+    
+    .email-input input:focus {
+        outline: none;
+        border-color: white;
+        background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .email-input input::placeholder {
+        color: rgba(255, 255, 255, 0.6);
+    }
+    
+    .save-email-btn {
+        padding: 12px 30px;
+        background: white;
+        color: #667eea;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 1rem;
+    }
+    
+    .save-email-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .email-status {
+        margin-top: 15px;
+        padding: 10px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .alert-filters {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+    
+    .filter-tabs {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .filter-tab {
+        padding: 12px 25px;
+        background: #F5F7FA;
+        color: #546E7A;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.95rem;
+    }
+    
+    .filter-tab:hover {
+        background: #E3F2FD;
+        color: #1565C0;
+        transform: translateY(-2px);
+    }
+    
+    .filter-tab.active {
+        background: linear-gradient(135deg, #FF8F00, #EF6C00);
+        color: white;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .test-email-btn {
+        padding: 12px 25px;
+        background: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .test-email-btn:hover {
+        background: #45a049;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+    }
+    
+    .alerts-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+    
+    .alert-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s;
+        border-left: 5px solid;
+        position: relative;
+        animation: slideIn 0.5s ease-out;
+    }
+    
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .alert-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+    }
+    
+    .alert-card.danger { border-left-color: #F44336; }
+    .alert-card.warning { border-left-color: #FF9800; }
+    .alert-card.info { border-left-color: #2196F3; }
+    .alert-card.success { border-left-color: #4CAF50; }
+    
+    .alert-header {
+        padding: 25px;
+    }
+    
+    .alert-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #2C3E50;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    
+    .alert-message {
+        color: #546E7A;
+        line-height: 1.6;
+        margin-bottom: 15px;
+        font-size: 1rem;
+    }
+    
+    .alert-meta {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+    
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        color: #78909C;
+    }
+    
+    .batch-info {
+        background: #F5F9FF;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 15px 0;
+        border: 2px solid #E3F2FD;
+    }
+    
+    .batch-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+    
+    .batch-detail {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .batch-label {
+        font-size: 0.8rem;
+        color: #78909C;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 5px;
+        font-weight: 600;
+    }
+    
+    .batch-value {
+        font-size: 1rem;
+        color: #2C3E50;
+        font-weight: 600;
+    }
+    
+    .batch-value.danger { color: #F44336; }
+    .batch-value.warning { color: #FF9800; }
+    .batch-value.success { color: #4CAF50; }
+    
+    .alert-status {
+        padding: 20px 25px;
+        background: #F8F9FA;
+        border-top: 2px solid #F0F4F8;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .status-badge.unread {
+        background: #FFF3CD;
+        color: #856404;
+    }
+    
+    .status-badge.read {
+        background: #D4EDDA;
+        color: #155724;
+    }
+    
+    .status-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .status-action-btn {
+        padding: 8px 16px;
+        background: white;
+        border: 2px solid;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.85rem;
+    }
+    
+    .status-action-btn.mark-read {
+        border-color: #FF9800;
+        color: #FF9800;
+    }
+    
+    .status-action-btn.mark-read:hover {
+        background: #FFF3CD;
+        color: #EF6C00;
+    }
+    
+    .status-action-btn.resolve {
+        border-color: #4CAF50;
+        color: #4CAF50;
+    }
+    
+    .status-action-btn.resolve:hover {
+        background: #E8F5E9;
+        color: #388E3C;
+    }
+    
+    .severity-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+    }
+    
+    .severity-high {
+        background: #FFEBEE;
+        color: #D32F2F;
+    }
+    
+    .severity-medium {
+        background: #FFF3CD;
+        color: #FF8F00;
+    }
+    
+    .severity-low {
+        background: #E3F2FD;
+        color: #1565C0;
+    }
+    
+    .priority-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+    
+    .priority-high {
+        background: #F44336;
+        box-shadow: 0 0 10px #F44336;
+    }
+    
+    .priority-medium {
+        background: #FF9800;
+        box-shadow: 0 0 10px #FF9800;
+    }
+    
+    .priority-low {
+        background: #2196F3;
+        box-shadow: 0 0 10px #2196F3;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        margin: 30px 0;
+    }
+    
+    .empty-icon {
+        font-size: 4rem;
+        color: #FFECB3;
+        margin-bottom: 20px;
+        animation: bounce 2s infinite;
+    }
+    
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    .empty-title {
+        font-size: 1.8rem;
+        color: #2C3E50;
+        margin-bottom: 15px;
+        font-weight: 700;
+    }
+    
+    .empty-description {
+        color: #78909C;
+        max-width: 500px;
+        margin: 0 auto 30px;
+        line-height: 1.6;
+        font-size: 1.1rem;
+    }
+    
+    .pagination-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        margin-top: 40px;
+        padding: 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    }
+    
+    .pagination-btn {
+        padding: 10px 20px;
+        background: #E3F2FD;
+        color: #1565C0;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .pagination-btn:hover:not(:disabled) {
+        background: #1565C0;
+        color: white;
+    }
+    
+    .pagination-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .auto-refresh {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 20px;
+        background: #E8F5E9;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #388E3C;
+    }
+    
+    .auto-refresh i {
+        animation: spin 4s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .refresh-indicator {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #546E7A;
+        font-size: 0.9rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .email-input-group {
+            flex-direction: column;
+        }
+        
+        .email-input {
+            min-width: 100%;
+        }
+        
+        .save-email-btn,
+        .test-email-btn {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .alert-filters {
+            flex-direction: column;
+        }
+        
+        .filter-tabs {
+            justify-content: center;
+        }
+        
+        .action-buttons {
+            justify-content: center;
+        }
+        
+        .stats-cards {
+            grid-template-columns: 1fr;
+        }
+        
+        .alert-status {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .status-actions {
+            justify-content: center;
+        }
+    }
+    
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 10000;
+        animation: slideInRight 0.3s ease-out;
+        padding: 15px 25px;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        font-weight: 500;
+    }
+    
+    @keyframes slideInRight {
+        from { opacity: 0; transform: translateX(100%); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    
+    @keyframes slideOutRight {
+        from { opacity: 1; transform: translateX(0); }
+        to { opacity: 0; transform: translateX(100%); }
+    }
+    
+    @keyframes fadeOut {
+        from { opacity: 1; transform: translateY(0); }
+        to { opacity: 0; transform: translateY(20px); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="alerts-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fas fa-bell"></i> Alerts & Notifications
+        </h1>
+        
+    </div>
+    
+    <!-- Email Configuration Card -->
+    <div class="email-config-card">
+        <div class="email-config-title">
+            <i class="fas fa-envelope"></i>
+            Email Notification Settings
+        </div>
+        
+        <div class="email-input-group">
+            <div class="email-input">
+                <label for="alertEmail">Your Email Address for Alerts</label>
+                <input type="email" id="alertEmail" placeholder="Enter your email (e.g., yourname@gmail.com)" value="{{ email_config.email if email_config else '' }}">
+            </div>
+            
+            <button class="save-email-btn" id="saveEmailBtn">
+                <i class="fas fa-save"></i> Save Email
+            </button>
+            
+            <button class="test-email-btn" id="testEmailBtn">
+                <i class="fas fa-paper-plane"></i> Send Email
+            </button>
+        </div>
+        
+        <div class="email-status" id="emailStatus">
+            {% if email_config and email_config.email %}
+                <i class="fas fa-check-circle"></i>
+                Alerts will be sent to: <strong>{{ email_config.email }}</strong>
+            {% else %}
+                <i class="fas fa-info-circle"></i>
+                No email configured. Please enter your email to receive alerts.
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="stats-cards">
+        <div class="stat-card danger">
+            <div class="stat-icon">
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number" id="dangerCount">0</div>
+                <div class="stat-label">High Priority Alerts</div>
+            </div>
+        </div>
+        
+        <div class="stat-card warning">
+            <div class="stat-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number" id="warningCount">0</div>
+                <div class="stat-label">Medium Priority Alerts</div>
+            </div>
+        </div>
+        
+        <div class="stat-card info">
+            <div class="stat-icon">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number" id="infoCount">0</div>
+                <div class="stat-label">Low Priority Alerts</div>
+            </div>
+        </div>
+        
+        <div class="stat-card success">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number" id="resolvedCount">0</div>
+                <div class="stat-label">Resolved Alerts</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Filter Bar -->
+    <div class="alert-filters">
+        <div class="filter-tabs">
+            <button class="filter-tab active" data-filter="all">
+                <i class="fas fa-list"></i> All Alerts
+            </button>
+            <button class="filter-tab" data-filter="unread">
+                <i class="fas fa-envelope"></i> Unread
+            </button>
+            <button class="filter-tab" data-filter="expiry">
+                <i class="fas fa-calendar-times"></i> Expiry Alerts
+            </button>
+            <button class="filter-tab" data-filter="low_stock">
+                <i class="fas fa-boxes"></i> Low Stock
+            </button>
+        </div>
+        
+        <div class="action-buttons">
+            <div class="auto-refresh">
+                <i class="fas fa-sync-alt"></i>
+                <span id="refreshTimer">Auto-refresh: 5:00</span>
+            </div>
+            <button class="btn btn-primary" id="refreshBtn">
+                <i class="fas fa-sync"></i> Refresh Now
+            </button>
+            <button class="btn btn-secondary" id="markAllReadBtn">
+                <i class="fas fa-check-double"></i> Mark All Read
+            </button>
+            <button class="btn btn-danger" id="clearResolvedBtn">
+                <i class="fas fa-trash"></i> Clear Resolved
+            </button>
+        </div>
+    </div>
+    
+    <!-- Alerts List -->
+    <div class="alerts-list" id="alertsList">
+        {% if alerts %}
+            {% for alert in alerts %}
+                <div class="alert-card {% if alert.priority == 'high' %}danger{% elif alert.priority == 'medium' %}warning{% else %}info{% endif %}" 
+                     data-type="{{ alert.alert_type }}" 
+                     data-status="{% if alert.is_read == 0 %}unread{% else %}read{% endif %}" 
+                     data-severity="{{ alert.priority }}" 
+                     data-id="{{ alert.id }}">
+                    <div class="alert-header">
+                        <div class="alert-content">
+                            <div class="alert-title">
+                                <span class="priority-indicator priority-{{ alert.priority }}"></span>
+                                <span class="severity-indicator severity-{% if alert.priority == 'high' %}high{% elif alert.priority == 'medium' %}medium{% else %}low{% endif %}">
+                                    {% if alert.priority == 'high' %}High Priority
+                                    {% elif alert.priority == 'medium' %}Medium Priority
+                                    {% else %}Low Priority{% endif %}
+                                </span>
+                                {% if alert.alert_type == 'expiry' %}
+                                    🚨 EXPIRED BATCH DETECTED
+                                {% elif alert.alert_type == 'near_expiry' %}
+                                    ⚠️ NEAR EXPIRY WARNING
+                                {% elif alert.alert_type == 'low_stock' %}
+                                    ⚠️ LOW STOCK WARNING
+                                {% else %}
+                                    🔔 SYSTEM ALERT
+                                {% endif %}
+                            </div>
+                            
+                            <p class="alert-message">{{ alert.message }}</p>
+                            
+                            {% if alert.medicine_name or alert.batch_no %}
+                            <div class="batch-info">
+                                <strong>Details:</strong>
+                                <div class="batch-details">
+                                    {% if alert.medicine_name %}
+                                    <div class="batch-detail">
+                                        <span class="batch-label">Medicine</span>
+                                        <span class="batch-value">{{ alert.medicine_name }}</span>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if alert.batch_no %}
+                                    <div class="batch-detail">
+                                        <span class="batch-label">Batch Number</span>
+                                        <span class="batch-value">{{ alert.batch_no }}</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="alert-meta">
+                                <div class="meta-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span>{{ alert.created_at }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert-status">
+                        <div class="status-badge {% if alert.is_read == 0 %}unread{% else %}read{% endif %}">
+                            <i class="fas fa-{% if alert.is_read == 0 %}envelope{% else %}envelope-open{% endif %}"></i>
+                            {% if alert.is_read == 0 %}Unread{% else %}Read{% endif %}
+                        </div>
+                        <div class="status-actions">
+                            {% if alert.is_read == 0 %}
+                            <button class="status-action-btn mark-read" onclick="markAsRead({{ alert.id }})">
+                                <i class="fas fa-envelope-open"></i> Mark as Read
+                            </button>
+                            <button class="status-action-btn resolve" onclick="resolveAlert({{ alert.id }})">
+                                <i class="fas fa-check"></i> Mark Resolved
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">
+                    <i class="fas fa-bell-slash"></i>
+                </div>
+                <h3 class="empty-title">No Alerts Found</h3>
+                <p class="empty-description">
+                    Great job! There are currently no active alerts requiring your attention.
+                    All systems are operating normally and your inventory is well-managed.
+                </p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Pagination -->
+    <div class="pagination-container">
+        <button class="pagination-btn" id="prevPage" disabled>
+            <i class="fas fa-chevron-left"></i> Previous
+        </button>
+        
+        <div class="page-info">
+            Page <span id="currentPage">1</span> of <span id="totalPages">1</span>
+        </div>
+        
+        <div class="refresh-indicator">
+            <i class="fas fa-clock"></i>
+            <span>Next auto-refresh in: <span id="refreshCountdown">5:00</span></span>
+        </div>
+        
+        <button class="pagination-btn" id="nextPage" disabled>
+            Next <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // DOM Elements
+    const alertsList = document.getElementById('alertsList');
+    const emptyState = document.getElementById('emptyState');
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const markAllReadBtn = document.getElementById('markAllReadBtn');
+    const clearResolvedBtn = document.getElementById('clearResolvedBtn');
+    const refreshTimer = document.getElementById('refreshTimer');
+    const refreshCountdown = document.getElementById('refreshCountdown');
+    const saveEmailBtn = document.getElementById('saveEmailBtn');
+    const testEmailBtn = document.getElementById('testEmailBtn');
+    const alertEmail = document.getElementById('alertEmail');
+    const emailStatus = document.getElementById('emailStatus');
+    
+    // Statistics elements
+    const dangerCount = document.getElementById('dangerCount');
+    const warningCount = document.getElementById('warningCount');
+    const infoCount = document.getElementById('infoCount');
+    const resolvedCount = document.getElementById('resolvedCount');
+    
+    // Pagination elements
+    const prevPage = document.getElementById('prevPage');
+    const nextPage = document.getElementById('nextPage');
+    const currentPage = document.getElementById('currentPage');
+    const totalPages = document.getElementById('totalPages');
+    
+    // State variables
+    let currentFilter = 'all';
+    let currentPageNumber = 1;
+    const itemsPerPage = 5;
+    let allAlerts = [];
+    let filteredAlerts = [];
+    
+    // Initialize
+    initializeAlerts();
+    setupEventListeners();
+    updateStatistics();
+    startAutoRefresh();
+    
+    function initializeAlerts() {
+        allAlerts = Array.from(document.querySelectorAll('.alert-card')).map(card => {
+            return {
+                element: card,
+                type: card.getAttribute('data-type'),
+                status: card.getAttribute('data-status'),
+                severity: card.getAttribute('data-severity'),
+                id: card.getAttribute('data-id')
+            };
+        });
+        
+        filteredAlerts = [...allAlerts];
+        
+        if (allAlerts.length === 0) {
+            if (emptyState) emptyState.style.display = 'block';
+            if (alertsList) alertsList.style.display = 'none';
+        } else {
+            if (emptyState) emptyState.style.display = 'none';
+            if (alertsList) alertsList.style.display = 'flex';
+            updatePagination();
+            displayPage(1);
+        }
+    }
+    
+    function setupEventListeners() {
+        filterTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                const filter = this.getAttribute('data-filter');
+                setActiveFilter(filter);
+            });
+        });
+        
+        refreshBtn.addEventListener('click', refreshAlerts);
+        markAllReadBtn.addEventListener('click', markAllAsRead);
+        clearResolvedBtn.addEventListener('click', clearResolvedAlerts);
+        saveEmailBtn.addEventListener('click', saveEmailConfig);
+        testEmailBtn.addEventListener('click', sendTestEmail);
+        
+        prevPage.addEventListener('click', function() {
+            if (currentPageNumber > 1) {
+                currentPageNumber--;
+                displayPage(currentPageNumber);
+            }
+        });
+        
+        nextPage.addEventListener('click', function() {
+            const totalPagesCount = Math.ceil(filteredAlerts.length / itemsPerPage);
+            if (currentPageNumber < totalPagesCount) {
+                currentPageNumber++;
+                displayPage(currentPageNumber);
+            }
+        });
+        
+        alertEmail.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                saveEmailConfig();
+            }
+        });
+    }
+    
+    function setActiveFilter(filter) {
+        currentFilter = filter;
+        
+        filterTabs.forEach(tab => {
+            if (tab.getAttribute('data-filter') === filter) {
+                tab.classList.add('active');
+            } else {
+                tab.classList.remove('active');
+            }
+        });
+        
+        applyFilter();
+    }
+    
+    function applyFilter() {
+        filteredAlerts = allAlerts.filter(alert => {
+            if (currentFilter === 'all') return true;
+            if (currentFilter === 'unread') return alert.status === 'unread';
+            return alert.type === currentFilter;
+        });
+        
+        currentPageNumber = 1;
+        updatePagination();
+        
+        if (filteredAlerts.length === 0) {
+            if (emptyState) {
+                emptyState.style.display = 'block';
+                emptyState.querySelector('.empty-description').textContent = 
+                    `No ${currentFilter === 'all' ? '' : currentFilter.replace('_', ' ')} alerts found.`;
+            }
+            if (alertsList) alertsList.style.display = 'none';
+        } else {
+            if (emptyState) emptyState.style.display = 'none';
+            if (alertsList) alertsList.style.display = 'flex';
+            displayPage(1);
+        }
+    }
+    
+    function updatePagination() {
+        const totalPagesCount = Math.ceil(filteredAlerts.length / itemsPerPage);
+        
+        if (totalPagesCount <= 1) {
+            prevPage.disabled = true;
+            nextPage.disabled = true;
+        } else {
+            prevPage.disabled = currentPageNumber === 1;
+            nextPage.disabled = currentPageNumber === totalPagesCount;
+        }
+        
+        totalPages.textContent = totalPagesCount || 1;
+        currentPage.textContent = currentPageNumber;
+    }
+    
+    function displayPage(pageNumber) {
+        const startIndex = (pageNumber - 1) * itemsPerPage;
+        const endIndex = Math.min(startIndex + itemsPerPage, filteredAlerts.length);
+        
+        allAlerts.forEach(alert => {
+            if (alert.element) alert.element.style.display = 'none';
+        });
+        
+        for (let i = startIndex; i < endIndex; i++) {
+            if (filteredAlerts[i] && filteredAlerts[i].element) {
+                filteredAlerts[i].element.style.display = 'block';
+                filteredAlerts[i].element.style.animationDelay = `${(i - startIndex) * 0.1}s`;
+            }
+        }
+        
+        currentPageNumber = pageNumber;
+        currentPage.textContent = pageNumber;
+        updatePagination();
+    }
+    
+    function updateStatistics() {
+        let danger = 0, warning = 0, info = 0, resolved = 0;
+        
+        allAlerts.forEach(alert => {
+            if (alert.severity === 'high') danger++;
+            else if (alert.severity === 'medium') warning++;
+            else if (alert.severity === 'low') info++;
+            
+            if (alert.status === 'resolved') resolved++;
+        });
+        
+        animateCounter(dangerCount, danger);
+        animateCounter(warningCount, warning);
+        animateCounter(infoCount, info);
+        animateCounter(resolvedCount, resolved);
+    }
+    
+    function animateCounter(element, target) {
+        if (!element) return;
+        const current = parseInt(element.textContent) || 0;
+        if (current === target) return;
+        
+        const increment = target > current ? 1 : -1;
+        const stepCount = Math.abs(target - current);
+        const stepTime = 500 / stepCount;
+        
+        let currentValue = current;
+        
+        const timer = setInterval(() => {
+            currentValue += increment;
+            element.textContent = currentValue;
+            
+            if (currentValue === target) {
+                clearInterval(timer);
+            }
+        }, stepTime);
+    }
+    
+    function saveEmailConfig() {
+        const email = alertEmail.value.trim();
+        
+        if (!email) {
+            showNotification('Please enter an email address', 'warning');
+            return;
+        }
+        
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            showNotification('Please enter a valid email address', 'error');
+            return;
+        }
+        
+        saveEmailBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+        saveEmailBtn.disabled = true;
+        
+        fetch('/api/save-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                emailStatus.innerHTML = `
+                    <i class="fas fa-check-circle"></i>
+                    Alerts will be sent to: <strong>${email}</strong>
+                `;
+                showNotification('Email saved successfully!', 'success');
+            } else {
+                showNotification(data.error || 'Failed to save email', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Failed to save email. Please try again.', 'error');
+        })
+        .finally(() => {
+            saveEmailBtn.innerHTML = '<i class="fas fa-save"></i> Save Email';
+            saveEmailBtn.disabled = false;
+        });
+    }
+    
+    function sendTestEmail() {
+        const email = alertEmail.value.trim();
+        
+        if (!email) {
+            showNotification('Please enter an email address first', 'warning');
+            return;
+        }
+        
+        testEmailBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+        testEmailBtn.disabled = true;
+        
+        fetch('/api/send-test-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Test email sent successfully! Check your inbox.', 'success');
+            } else {
+                showNotification(data.error || 'Failed to send test email', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Failed to send test email. Please try again.', 'error');
+        })
+        .finally(() => {
+            testEmailBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Test Email';
+            testEmailBtn.disabled = false;
+        });
+    }
+    
+    function refreshAlerts() {
+        refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+        refreshBtn.disabled = true;
+        
+        fetch('/api/get-realtime-alerts')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                showNotification('Failed to refresh alerts', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Failed to refresh alerts', 'error');
+        })
+        .finally(() => {
+            refreshBtn.innerHTML = '<i class="fas fa-sync"></i> Refresh Now';
+            refreshBtn.disabled = false;
+            resetAutoRefresh();
+        });
+    }
+    
+    function markAllAsRead() {
+        const unreadAlerts = allAlerts.filter(alert => alert.status === 'unread');
+        
+        if (unreadAlerts.length === 0) {
+            showNotification('No unread alerts to mark', 'info');
+            return;
+        }
+        
+        markAllReadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Marking...';
+        
+        fetch('/api/mark-all-read', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                unreadAlerts.forEach(alert => {
+                    const statusBadge = alert.element.querySelector('.status-badge');
+                    if (statusBadge) {
+                        statusBadge.className = 'status-badge read';
+                        statusBadge.innerHTML = '<i class="fas fa-envelope-open"></i> Read';
+                    }
+                    
+                    const markReadBtn = alert.element.querySelector('.status-action-btn.mark-read');
+                    if (markReadBtn) markReadBtn.style.display = 'none';
+                    
+                    alert.element.setAttribute('data-status', 'read');
+                    alert.status = 'read';
+                });
+                
+                showNotification(`Marked ${unreadAlerts.length} alerts as read`, 'success');
+                updateStatistics();
+                applyFilter();
+            } else {
+                showNotification(data.error || 'Failed to mark alerts as read', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Failed to mark alerts as read', 'error');
+        })
+        .finally(() => {
+            markAllReadBtn.innerHTML = '<i class="fas fa-check-double"></i> Mark All Read';
+        });
+    }
+    
+    function clearResolvedAlerts() {
+        const resolvedAlerts = allAlerts.filter(alert => alert.status === 'resolved');
+        
+        if (resolvedAlerts.length === 0) {
+            showNotification('No resolved alerts to clear', 'info');
+            return;
+        }
+        
+        if (!confirm(`Are you sure you want to clear ${resolvedAlerts.length} resolved alerts?`)) {
+            return;
+        }
+        
+        fetch('/api/clear-resolved', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                resolvedAlerts.forEach(alert => {
+                    if (alert.element) {
+                        alert.element.style.animation = 'fadeOut 0.5s ease-out';
+                        setTimeout(() => {
+                            if (alert.element && alert.element.parentNode) {
+                                alert.element.remove();
+                            }
+                        }, 500);
+                    }
+                });
+                
+                setTimeout(() => {
+                    allAlerts = allAlerts.filter(a => a.status !== 'resolved');
+                    filteredAlerts = filteredAlerts.filter(a => a.status !== 'resolved');
+                    
+                    showNotification(`Cleared ${resolvedAlerts.length} resolved alerts`, 'success');
+                    updateStatistics();
+                    
+                    if (allAlerts.length === 0) {
+                        if (emptyState) emptyState.style.display = 'block';
+                        if (alertsList) alertsList.style.display = 'none';
+                    } else {
+                        updatePagination();
+                        displayPage(1);
+                    }
+                }, 600);
+            } else {
+                showNotification(data.error || 'Failed to clear resolved alerts', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Failed to clear resolved alerts', 'error');
+        });
+    }
+    
+    // Auto-refresh
+    let countdownSeconds = 300;
+    let countdownInterval;
+    let autoRefreshInterval;
+    
+    function startAutoRefresh() {
+        updateCountdownDisplay();
+        countdownInterval = setInterval(updateCountdown, 1000);
+        autoRefreshInterval = setInterval(refreshAlerts, 300000);
+    }
+    
+    function updateCountdown() {
+        countdownSeconds--;
+        if (countdownSeconds <= 0) {
+            countdownSeconds = 300;
+        }
+        updateCountdownDisplay();
+    }
+    
+    function updateCountdownDisplay() {
+        const minutes = Math.floor(countdownSeconds / 60);
+        const seconds = countdownSeconds % 60;
+        const display = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        
+        if (refreshTimer) refreshTimer.textContent = `Auto-refresh: ${display}`;
+        if (refreshCountdown) refreshCountdown.textContent = display;
+    }
+    
+    function resetAutoRefresh() {
+        countdownSeconds = 300;
+        updateCountdownDisplay();
+    }
+});
+
+// Global functions
+function markAsRead(alertId) {
+    const alertCard = document.querySelector(`[data-id="${alertId}"]`);
+    if (!alertCard) return;
+    
+    fetch('/api/mark-alert-read', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ alert_id: alertId })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const statusBadge = alertCard.querySelector('.status-badge');
+            if (statusBadge) {
+                statusBadge.className = 'status-badge read';
+                statusBadge.innerHTML = '<i class="fas fa-envelope-open"></i> Read';
+            }
+            
+            const markReadBtn = alertCard.querySelector('.status-action-btn.mark-read');
+            if (markReadBtn) markReadBtn.style.display = 'none';
+            
+            alertCard.setAttribute('data-status', 'read');
+            showNotification('Alert marked as read', 'success');
+        } else {
+            showNotification(data.error || 'Failed to mark alert as read', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Failed to mark alert as read', 'error');
+    });
+}
+
+function resolveAlert(alertId) {
+    const alertCard = document.querySelector(`[data-id="${alertId}"]`);
+    if (!alertCard) return;
+    
+    fetch('/api/resolve-alert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ alert_id: alertId })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alertCard.style.borderLeftColor = '#4CAF50';
+            
+            const severityIndicator = alertCard.querySelector('.severity-indicator');
+            if (severityIndicator) {
+                severityIndicator.className = 'severity-indicator severity-low';
+                severityIndicator.textContent = 'Resolved';
+            }
+            
+            const statusBadge = alertCard.querySelector('.status-badge');
+            if (statusBadge) {
+                statusBadge.className = 'status-badge resolved';
+                statusBadge.innerHTML = '<i class="fas fa-check-circle"></i> Resolved';
+            }
+            
+            const actionButtons = alertCard.querySelectorAll('.status-action-btn');
+            actionButtons.forEach(btn => btn.style.display = 'none');
+            
+            alertCard.setAttribute('data-status', 'resolved');
+            showNotification('Alert resolved successfully', 'success');
+        } else {
+            showNotification(data.error || 'Failed to resolve alert', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Failed to resolve alert', 'error');
+    });
+}
+
+function showNotification(message, type = 'info') {
+    const existingNotifications = document.querySelectorAll('.notification');
+    existingNotifications.forEach(notification => notification.remove());
+    
+    const notification = document.createElement('div');
+    notification.className = `notification alert alert-${type}`;
+    
+    let icon = 'info-circle';
+    if (type === 'success') icon = 'check-circle';
+    if (type === 'error') icon = 'exclamation-circle';
+    if (type === 'warning') icon = 'exclamation-triangle';
+    
+    notification.innerHTML = `<i class="fas fa-${icon}"></i> ${message}`;
+    
+    let bgColor = '#2196F3';
+    if (type === 'success') bgColor = '#4CAF50';
+    if (type === 'error') bgColor = '#F44336';
+    if (type === 'warning') bgColor = '#FF9800';
+    
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 10000;
+        animation: slideInRight 0.3s ease-out;
+        padding: 15px 25px;
+        border-radius: 10px;
+        background: ${bgColor};
+        color: white;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        font-weight: 500;
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.style.animation = 'slideOutRight 0.3s ease-out';
+            setTimeout(() => notification.remove(), 300);
+        }
+    }, 3000);
+}
+</script>
+{% endblock %}
